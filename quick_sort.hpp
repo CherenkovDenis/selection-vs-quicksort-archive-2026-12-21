@@ -48,5 +48,6 @@ inline void quickSort(vector<int>& values) {
     if (values.size() < 2) {
         return;
     }
-    quick_sort_detail::sortRange(values, 0, static_cast<int>(values.size()) - 1);
+    const int high = values.size() - 1;
+    quick_sort_detail::sortRange(values, 0, high);
 }

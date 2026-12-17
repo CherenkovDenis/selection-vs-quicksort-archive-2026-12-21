@@ -3,13 +3,16 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <cstring>
 #include <iostream>
 #include <vector>
 using namespace std;
 
 int compareInts(const void* left, const void* right) {
-    const int first = *static_cast<const int*>(left);
-    const int second = *static_cast<const int*>(right);
+    int first;
+    int second;
+    memcpy(&first, left, sizeof(first));
+    memcpy(&second, right, sizeof(second));
     return (first > second) - (first < second);
 }
 
