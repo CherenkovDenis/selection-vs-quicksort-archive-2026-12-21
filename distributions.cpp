@@ -1,15 +1,100 @@
+#include "quick_sort.hpp"
+#include "selection_sort.hpp"
+
 #include <algorithm>
 #include <chrono>
-#include <cstdio>
 #include <cstdlib>
+#include <iomanip>
+#include <iostream>
 #include <numeric>
 #include <random>
+#include <string>
 #include <vector>
-using namespace std; using Clock=chrono::steady_clock;
-void selection(vector<int>&a){for(size_t i=0;i+1<a.size();++i){size_t m=i;for(size_t j=i+1;j<a.size();++j)if(a[j]<a[m])m=j;if(m!=i)swap(a[i],a[m]);}}
-int cmp(const void*x,const void*y){int a=*static_cast<const int*>(x),b=*static_cast<const int*>(y);return (a>b)-(a<b);}
-int median3(int a,int b,int c){if(a<b)return b<c?b:max(a,c);return a<c?a:max(b,c);}
-void quick(vector<int>&a,int lo,int hi){while(lo<hi){int p=median3(a[lo],a[lo+(hi-lo)/2],a[hi]);int lt=lo,i=lo,gt=hi;while(i<=gt){if(a[i]<p)swap(a[lt++],a[i++]);else if(a[i]>p)swap(a[i],a[gt--]);else ++i;}if(lt-lo<hi-gt){quick(a,lo,lt-1);lo=gt+1;}else{quick(a,gt+1,hi);hi=lt-1;}}}
-template<class F> double timed(vector<int>a,F f){auto s=Clock::now();f(a);auto e=Clock::now();return chrono::duration<double,micro>(e-s).count();}
-vector<int> make(int n,int type,mt19937&r){vector<int>a(n);if(type==0)for(int&x:a)x=(int)(r()%2000001)-1000000;else if(type==1)iota(a.begin(),a.end(),0);else if(type==2){iota(a.begin(),a.end(),0);reverse(a.begin(),a.end());}else if(type==3){iota(a.begin(),a.end(),0);for(int k=0;k<max(1,n/100);k++){int x=r()%n,y=r()%n;swap(a[x],a[y]);}}else fill(a.begin(),a.end(),42);return a;}
-int main(){mt19937 r(20261217);const char*names[]={"random","ascending","descending","nearly_sorted","equal"};puts("type;size;selection_us;quicksort_us;qsort_us;samples");for(int t=0;t<5;t++){vector<double>s,q,c;for(int z=0;z<100;z++){auto x=make(10000,t,r);s.push_back(timed(x,[](auto&a){selection(a);}));q.push_back(timed(x,[](auto&a){quick(a,0,(int)a.size()-1);}));c.push_back(timed(x,[](auto&a){qsort(a.data(),a.size(),sizeof(int),cmp);}));}auto avg=[](auto&v){return accumulate(v.begin(),v.end(),0.0)/v.size();};printf("%s;10000;%.3f;%.3f;%.3f;100\n",names[t],avg(s),avg(q),avg(c));}}
+
+namespace {
+using Clock = std::chrono::steady_clock;
+
+int compareInts(const void* left, const void* right) {
+    const int first = *static_cast<const int*>(left);
+    const int second = *static_cast<const int*>(right);
+    return (first > second) - (first < second);
+}
+
+void cQsort(std::vector<int>& values) {
+    std::qsort(values.data(), values.size(), sizeof(int), compareInts);
+}
+
+template <typename Sort>
+double measureMicroseconds(const std::vector<int>& input, Sort sort) {
+    std::vector<int> values = input;
+    const auto start = Clock::now();
+    sort(values);
+    const auto finish = Clock::now();
+    return std::chrono::duration<double, std::micro>(finish - start).count();
+}
+
+double average(const std::vector<double>& measurements) {
+    return std::accumulate(measurements.begin(), measurements.end(), 0.0)
+        / measurements.size();
+}
+
+std::vector<int> makeArray(int size, const std::string& type, std::mt19937& generator) {
+    std::vector<int> values(size);
+    if (type == "random") {
+        std::uniform_int_distribution<int> value(-1'000'000, 1'000'000);
+        for (int& item : values) {
+            item = value(generator);
+        }
+    } else if (type == "ascending" || type == "nearly_sorted") {
+        std::iota(values.begin(), values.end(), 0);
+        if (type == "nearly_sorted") {
+            std::uniform_int_distribution<int> index(0, size - 1);
+            for (int i = 0; i < std::max(1, size / 100); ++i) {
+                std::swap(values[index(generator)], values[index(generator)]);
+            }
+        }
+    } else if (type == "descending") {
+        std::iota(values.rbegin(), values.rend(), 0);
+    } else {
+        std::fill(values.begin(), values.end(), 42);
+    }
+    return values;
+}
+
+void benchmarkType(const std::string& type, std::mt19937& generator) {
+    constexpr int size = 10'000;
+    constexpr int sampleCount = 100;
+    std::vector<double> selectionTimes;
+    std::vector<double> quickSortTimes;
+    std::vector<double> qsortTimes;
+    selectionTimes.reserve(sampleCount);
+    quickSortTimes.reserve(sampleCount);
+    qsortTimes.reserve(sampleCount);
+
+    for (int sample = 0; sample < sampleCount; ++sample) {
+        const std::vector<int> input = makeArray(size, type, generator);
+        selectionTimes.push_back(measureMicroseconds(input, selectionSort));
+        quickSortTimes.push_back(measureMicroseconds(input, quickSort));
+        qsortTimes.push_back(measureMicroseconds(input, cQsort));
+    }
+
+    std::cout << type << ';' << size << ';'
+              << average(selectionTimes) << ';'
+              << average(quickSortTimes) << ';'
+              << average(qsortTimes) << ';'
+              << sampleCount << '\n';
+}
+} // namespace
+
+int main() {
+    const std::vector<std::string> types{
+        "random", "ascending", "descending", "nearly_sorted", "equal"
+    };
+    std::mt19937 generator(20261217);
+
+    std::cout << std::fixed << std::setprecision(3);
+    std::cout << "type;size;selection_us;quicksort_us;qsort_us;samples\n";
+    for (const std::string& type : types) {
+        benchmarkType(type, generator);
+    }
+}
