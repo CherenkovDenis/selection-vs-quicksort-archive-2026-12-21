@@ -16,7 +16,10 @@ inline void selectionSort(vector<int>& values) {
         }
 
         if (minIndex != i) {
-            swap(values[i], values[minIndex]);
+            const int temporary = values[i];
+            values[i] = values[minIndex];
+            values[minIndex] = temporary; 
+
         }
     }
 }
