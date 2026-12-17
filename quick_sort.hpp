@@ -1,53 +1,37 @@
 #pragma once
 
 #include <algorithm>
+#include <utility>
 #include <vector>
 using namespace std;
 
-namespace quick_sort_detail {
-
-inline int medianOfThree(int first, int middle, int last) {
-    if (first < middle) {
-        return middle < last ? middle : max(first, last);
-    }
-    return first < last ? first : max(middle, last);
+inline int median3(int a, int b, int c) {
+    if (a < b) return b < c ? b : max(a, c);
+    return a < c ? a : max(b, c);
 }
 
-inline void sortRange(vector<int>& values, int low, int high) {
+inline void quickSort(vector<int>& a, int low, int high) {
     while (low < high) {
-        const int middle = low + (high - low) / 2;
-        const int pivot = medianOfThree(values[low], values[middle], values[high]);
-        int lessEnd = low;
-        int current = low;
-        int greaterStart = high;
-
-        while (current <= greaterStart) {
-            if (values[current] < pivot) {
-                swap(values[lessEnd], values[current]);
-                lessEnd++;
-                current++;
-            } else if (values[current] > pivot) {
-                swap(values[current], values[greaterStart]);
-                greaterStart--;
-            } else {
-                current++;
-            }
+        int mid = low + (high - low) / 2;
+        int pivot = median3(a[low], a[mid], a[high]);
+        int lt = low, i = low, gt = high;
+        while (i <= gt) {
+            if (a[i] < pivot) swap(a[lt++], a[i++]);
+            else if (a[i] > pivot) swap(a[i], a[gt--]);
+            else i++;
         }
-        if (lessEnd - low < high - greaterStart) {
-            sortRange(values, low, lessEnd - 1);
-            low = greaterStart + 1;
+        if (lt - low < high - gt) {
+            quickSort(a, low, lt - 1); low = gt + 1;
         } else {
-            sortRange(values, greaterStart + 1, high);
-            high = lessEnd - 1;
+            quickSort(a, gt + 1, high); high = lt - 1;
         }
     }
 }
 
-}
 inline void quickSort(vector<int>& values) {
     if (values.size() < 2) {
         return;
     }
     const int high = values.size() - 1;
-    quick_sort_detail::sortRange(values, 0, high);
+    quickSort(values, 0, high);
 }
