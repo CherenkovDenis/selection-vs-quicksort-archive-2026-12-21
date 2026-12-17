@@ -28,8 +28,7 @@ void cQsort(vector<int>& values) {
     qsort(values.data(), values.size(), sizeof(int), compareInts);
 }
 
-template <typename Sort>
-double measureMicroseconds(const vector<int>& input, Sort sort) {
+double measureMicroseconds(const vector<int>& input, SortFunction sort) {
     vector<int> values = input;
     const auto start = Clock::now();
     sort(values);
