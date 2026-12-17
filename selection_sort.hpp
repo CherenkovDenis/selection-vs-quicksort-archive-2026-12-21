@@ -2,17 +2,14 @@
 
 #include <cstddef>
 #include <vector>
+using namespace std;
+inline void selectionSort(vector<int>& values) {
+    const size_t size = values.size();
 
-// Сортировка выбором: на каждом проходе находит минимум
-// в неотсортированной части и ставит его на очередную позицию.
-// Время: O(n^2) в любом случае. Дополнительная память: O(1).
-inline void selectionSort(std::vector<int>& values) {
-    const std::size_t size = values.size();
+    for (size_t i = 0; i + 1 < size; i++) {
+        size_t minIndex = i;
 
-    for (std::size_t i = 0; i + 1 < size; ++i) {
-        std::size_t minIndex = i;
-
-        for (std::size_t j = i + 1; j < size; ++j) {
+        for (size_t j = i + 1; j < size; j++) {
             if (values[j] < values[minIndex]) {
                 minIndex = j;
             }

@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <vector>
+using namespace std;
 
 int compareInts(const void* left, const void* right) {
     const int first = *static_cast<const int*>(left);
@@ -13,22 +14,22 @@ int compareInts(const void* left, const void* right) {
 }
 
 int main() {
-    const std::vector<int> input{29, 10, 14, 37, 13, 10};
+    const vector<int> input{29, 10, 14, 37, 13, 10};
 
-    std::vector<int> bySelection = input;
-    std::vector<int> byQuickSort = input;
-    std::vector<int> byQsort = input;
+    vector<int> bySelection = input;
+    vector<int> byQuickSort = input;
+    vector<int> byQsort = input;
 
     selectionSort(bySelection);
     quickSort(byQuickSort);
-    std::qsort(byQsort.data(), byQsort.size(), sizeof(int), compareInts);
+    qsort(byQsort.data(), byQsort.size(), sizeof(int), compareInts);
 
-    const auto print = [](const char* name, const std::vector<int>& values) {
-        std::cout << name << ": ";
+    const auto print = [](const char* name, const vector<int>& values) {
+        cout << name << ": ";
         for (int value : values) {
-            std::cout << value << ' ';
+            cout << value << ' ';
         }
-        std::cout << '\n';
+        cout << '\n';
     };
 
     print("Исходный массив", input);
