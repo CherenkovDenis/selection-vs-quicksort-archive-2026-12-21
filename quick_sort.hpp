@@ -1,30 +1,46 @@
 #pragma once
 
-#include <algorithm>
 #include <utility>
 #include <vector>
+
 using namespace std;
 
-inline int median3(int a, int b, int c) {
-    if (a < b) return b < c ? b : max(a, c);
-    return a < c ? a : max(b, c);
+inline int medianOfThree(vector<int>& a, int low, int high) {
+    int mid = low + (high - low) / 2;
+
+    if (a[mid] < a[low]) {
+        swap(a[low], a[mid]);
+    }
+    if (a[high] < a[low]) {
+        swap(a[low], a[high]);
+    }
+    if (a[mid] < a[high]) {
+        swap(a[mid], a[high]);
+    }
+
+    return a[high];
+}
+
+inline int partition(vector<int>& a, int low, int high) {
+    int pivot = medianOfThree(a, low, high);
+    int i = low - 1;
+
+    for (int j = low; j < high; ++j) {
+        if (a[j] <= pivot) {
+            ++i;
+            swap(a[i], a[j]);
+        }
+    }
+    swap(a[i + 1], a[high]);
+    return i + 1;
 }
 
 inline void quickSort(vector<int>& a, int low, int high) {
-    while (low < high) {
-        int mid = low + (high - low) / 2;
-        int pivot = median3(a[low], a[mid], a[high]);
-        int lt = low, i = low, gt = high;
-        while (i <= gt) {
-            if (a[i] < pivot) swap(a[lt++], a[i++]);
-            else if (a[i] > pivot) swap(a[i], a[gt--]);
-            else i++;
-        }
-        if (lt - low < high - gt) {
-            quickSort(a, low, lt - 1); low = gt + 1;
-        } else {
-            quickSort(a, gt + 1, high); high = lt - 1;
-        }
+    if (low < high) {
+        int pivotIndex = partition(a, low, high);
+
+        quickSort(a, low, pivotIndex - 1);
+        quickSort(a, pivotIndex + 1, high);
     }
 }
 
